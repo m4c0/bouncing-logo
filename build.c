@@ -57,6 +57,12 @@ static char * dxc(void) {
   RUN(dxc(), "-D", "HLSL", "-T", "ps_5_0", "-E", "fs_main", x".shd.h", "-Fo", "out/"x".frag.dxil");
 #endif
 
+#ifdef _WIN32
+#  define RC(x) RUN("llvm-rc", "/FO", "out/"x".res", x".rc");
+#else
+#  define RC(x)
+#endif
+
 int main() {
 #ifdef __APPLE__
 #define EXE(x) "out/app.app/Contents/MacOS/"x
@@ -73,16 +79,12 @@ int main() {
   RUN("clang", "-Wall", "-gdwarf", "-c", "-o", "out/app.o", "app-win.c");
 #endif
 
-  SHADER("test-battle.brd");
-  SHADER("test-battle.mov");
-  SHADER("test-battle.pce");
+  SHADER("logo");
 
-#if _WIN32
-  RUN("llvm-rc", "/FO", "out/test-battle.res", "test-battle.rc");
-#endif
+  RC("logo");
 
-  RUN("clang", "-Wall", "-g", "-c", "-o", "out/test-battle.o", "test-battle.c");
-  RUN("clang", "-o", EXE("test-battle"), "out/app.o", "out/test-battle.o");
+  RUN("clang", "-Wall", "-g", "-c", "-o", "out/logo.o", "logo.c");
+  RUN("clang", "-o", EXE("logo"), "out/app.o", "out/logo.o");
   return 0;
 }
 
