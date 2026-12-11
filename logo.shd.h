@@ -1,11 +1,9 @@
-#include "common.shd.h"
+#include "logo-common.shd.h"
 
-// #if HLSL
-// StructuredBuffer<glb_t> b0 : register(t0);
-// StructuredBuffer<brd_t> b1 : register(t1);
-// #endif
-// #define B0 B(const device glb_t * b0)
-// #define B1 B(const device brd_t * b1)
+#if HLSL
+StructuredBuffer<logo_t> b0 : register(t0);
+#endif
+#define B0 B(const device logo_t * b0)
 
 struct vs_out {
   float2 frag_pos LOC(0);
