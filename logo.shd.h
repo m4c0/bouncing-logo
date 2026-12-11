@@ -29,6 +29,6 @@ fragment fs_out fs_main(/*B0 B1*/ vs_out vs IN) {
   // float2 p = frag_pos(vs.frag_pos, b0[0]);
 
   fs_out res;
-  res.colour = float4(1, 1, 1, 1);
+  res.colour = float4(vs.frag_pos, 1, 1);
   return res;
 }
