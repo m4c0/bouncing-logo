@@ -343,7 +343,7 @@ static void * new_texture(void * ptr, int w, int h) {
   };
   D3D12_RESOURCE_DESC res_desc = {
     .Dimension        = D3D12_RESOURCE_DIMENSION_TEXTURE2D,
-    .Format           = DXGI_FORMAT_R8_UNORM,
+    .Format           = DXGI_FORMAT_R8G8B8A8_UNORM, // TODO: non-RGBA
     .Width            = w,
     .Height           = h,
     .DepthOrArraySize = 1,
@@ -357,7 +357,7 @@ static void * new_texture(void * ptr, int w, int h) {
       &IID_ID3D12Resource, (void **)&res->texture)) return NULL;
 
   D3D12_SHADER_RESOURCE_VIEW_DESC srv_desc = {
-    .Format                  = DXGI_FORMAT_R8_UNORM,
+    .Format                  = DXGI_FORMAT_R8G8B8A8_UNORM, // TODO: non-RGBA
     .ViewDimension           = D3D12_SRV_DIMENSION_TEXTURE2D,
     .Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING,
     .Texture2D               = {
@@ -504,7 +504,8 @@ static void load_texture(g3d_texture_t * t, const void * data, unsigned w, unsig
   void * ptr;
   if (!COM_OK(txt->upload, Map, 0, NULL, &ptr)) return;
   for (int y = 0; y < h; y++) {
-    memcpy((char *)ptr + y * txt->pitch, (char *)data + y * w, w);
+    // TODO: non-RGBA
+    memcpy((char *)ptr + y * txt->pitch, (char *)data + y * w * 4, w * 4);
   }
   COM(txt->upload, Unmap, 0, NULL);
 
@@ -516,7 +517,7 @@ static void load_texture(g3d_texture_t * t, const void * data, unsigned w, unsig
     .pResource = txt->upload,
     .PlacedFootprint = {
       .Footprint = {
-        .Format   = DXGI_FORMAT_R8_UNORM,
+        .Format   = DXGI_FORMAT_R8G8B8A8_UNORM, // TODO: non-RGBA
         .Width    = w,
         .Height   = h,
         .Depth    = 1,

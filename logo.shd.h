@@ -2,6 +2,9 @@
 
 #if HLSL
 StructuredBuffer<logo_t> b0 : register(t0);
+
+Texture2D<float4>        t1 : register(t1);
+SamplerState             s1 : register(s1);
 #endif
 #define B0 B(const device logo_t * b0)
 
@@ -27,6 +30,6 @@ vertex vs_out vs_main(B0 uint vid VID) {
 
 fragment fs_out fs_main(vs_out vs IN) {
   fs_out res;
-  res.colour = float4(vs.frag_pos, 1, 1);
+  res.colour = SMP(1, vs.frag_pos);
   return res;
 }
