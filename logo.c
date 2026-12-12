@@ -5,9 +5,6 @@
 
 #include "logo-common.shd.h"
 
-#define LSZ 0.125
-#define SPD (LSZ * 0.1)
-
 #define TXT_SZ 64
 
 static g3d_buffer_t   * g_buf;
@@ -26,10 +23,7 @@ int g3d_init(const g3d_init_t * t) {
   g_txt = t->new_texture(t->ptr, TXT_SZ, TXT_SZ);
   g_smp = t->new_sampler(t->ptr, 0);
 
-  g_data = (logo_t) {
-    .pos  = { 0, 0 },
-    .size = { LSZ, LSZ },
-  };
+  g_data = (logo_t) { 0 };
   g_delta = (float2){ SPD, SPD };
 
   return 0;
@@ -39,11 +33,11 @@ void g3d_deinit(void) {
 
 int g3d_frame(const g3d_frame_t * t) {
   g_data.pos.x += g_delta.x;
-  if (g_data.pos.x > 1) g_delta.x = -SPD;
-  if (g_data.pos.x < -1) g_delta.x = SPD;
+  if (g_data.pos.x > g_data.win_sz.x) g_delta.x = -SPD;
+  if (g_data.pos.x < -g_data.win_sz.x) g_delta.x = SPD;
   g_data.pos.y += g_delta.y;
-  if (g_data.pos.y > 1) g_delta.y = -SPD;
-  if (g_data.pos.y < -1) g_delta.y = SPD;
+  if (g_data.pos.y > g_data.win_sz.y) g_delta.y = -SPD;
+  if (g_data.pos.y < -g_data.win_sz.y) g_delta.y = SPD;
 
   t->load_buffer(g_buf, &g_data, sizeof(logo_t));
 
@@ -67,9 +61,12 @@ int g3d_frame(const g3d_frame_t * t) {
 }
 
 void g3d_resize(unsigned sw, unsigned sh) {
-  float aspect = (float)sh / (float)sw;
-  g_delta.x = SPD * aspect * (g_delta.x > 0 ? 1 : -1);
-  g_data.size.x = LSZ * aspect;
+  g_data.win_sz = (float2) { sw, sh };
+  g_data.size   = (float2) { sw / 10, sw / 10 };
+
+  float spd = g_data.size.x;
+  g_delta.x = spd * (g_delta.x > 0 ? 1 : -1);
+  g_delta.y = spd * (g_delta.y > 0 ? 1 : -1);
 }
 
 void g3d_mouse_move(int x, int y) {}

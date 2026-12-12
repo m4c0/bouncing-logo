@@ -21,7 +21,7 @@ vertex vs_out vs_main(B0 uint vid VID) {
   float2 fp = float2(vid & 1, (vid >> 1) & 1);
   float2 p = fp * 2 - 1;
 
-  p = p * b0[0].size + b0[0].pos;
+  p = (p * b0[0].size + b0[0].pos) / b0[0].win_sz;
 
   vs_out res;
   res.frag_pos = fp;
