@@ -15,6 +15,16 @@
 #include <stdlib.h>
 #include <string.h>
 
+#if 1
+#  define DEBUG "-O3"
+#else
+#  if _WIN32
+#    define DEBUG "-gdwarf"
+#  else
+#    define DEBUG
+#  endif
+#endif
+
 static int run(char ** args) {
   assert(args && args[0]);
 
@@ -57,6 +67,8 @@ static char * dxc(void) {
   RUN(dxc(), "-D", "HLSL", "-T", "ps_5_0", "-E", "fs_main", x".shd.h", "-Fo", "out/"x".frag.dxil");
 #endif
 
+#define CLANG(...) RUN("clang", "-Wall", DEBUG, __VA_ARGS__)
+
 #ifdef _WIN32
 #  define RC(x) RUN("llvm-rc", "/FO", "out/"x".res", x".rc");
 #else
@@ -72,19 +84,19 @@ int main() {
   mkdir("out/app.app/Contents/MacOS", 0777);
   mkdir("out/app.app/Contents/Resources", 0777);
 
-  RUN("clang", "-Wall", "-g", "-fmodules", "-c", "-o", "out/app.o", "app-osx.m");
+  CLANG("-fmodules", "-c", "-o", "out/app.o", "app-osx.m");
 #elif _WIN32
 #define EXE(x) "out/"x".exe", "out/"x".res"
   mkdir("out");
-  RUN("clang", "-Wall", "-gdwarf", "-c", "-o", "out/app.o", "app-win.c");
+  CLANG("-c", "-o", "out/app.o", "app-win.c");
 #endif
 
   SHADER("logo");
 
   RC("logo");
 
-  RUN("clang", "-Wall", "-g", "-c", "-o", "out/logo.o", "logo.c");
-  RUN("clang", "-o", EXE("logo"), "out/app.o", "out/logo.o");
+  CLANG("-c", "-o", "out/logo.o", "logo.c");
+  CLANG("-o", EXE("logo"), "out/app.o", "out/logo.o");
   return 0;
 }
 
