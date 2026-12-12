@@ -24,7 +24,7 @@ int g3d_init(const g3d_init_t * t) {
   g_smp = t->new_sampler(t->ptr, 0);
 
   g_data = (logo_t) { 0 };
-  g_delta = (float2){ SPD, SPD };
+  g_delta = (float2) { 0 };
 
   return 0;
 }
@@ -33,11 +33,11 @@ void g3d_deinit(void) {
 
 int g3d_frame(const g3d_frame_t * t) {
   g_data.pos.x += g_delta.x;
-  if (g_data.pos.x > g_data.win_sz.x) g_delta.x = -SPD;
-  if (g_data.pos.x < -g_data.win_sz.x) g_delta.x = SPD;
+  if (g_data.pos.x >  g_data.win_sz.x && g_delta.x > 0) g_delta.x = -g_delta.x;
+  if (g_data.pos.x < -g_data.win_sz.x && g_delta.x < 0) g_delta.x = -g_delta.x;
   g_data.pos.y += g_delta.y;
-  if (g_data.pos.y > g_data.win_sz.y) g_delta.y = -SPD;
-  if (g_data.pos.y < -g_data.win_sz.y) g_delta.y = SPD;
+  if (g_data.pos.y >  g_data.win_sz.y && g_delta.y > 0) g_delta.y = -g_delta.y;
+  if (g_data.pos.y < -g_data.win_sz.y && g_delta.y < 0) g_delta.y = -g_delta.y;
 
   t->load_buffer(g_buf, &g_data, sizeof(logo_t));
 
@@ -64,7 +64,7 @@ void g3d_resize(unsigned sw, unsigned sh) {
   g_data.win_sz = (float2) { sw, sh };
   g_data.size   = (float2) { sw / 10, sw / 10 };
 
-  float spd = g_data.size.x;
+  float spd = g_data.size.x * 0.1;
   g_delta.x = spd * (g_delta.x > 0 ? 1 : -1);
   g_delta.y = spd * (g_delta.y > 0 ? 1 : -1);
 }
