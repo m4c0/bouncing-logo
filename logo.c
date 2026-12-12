@@ -5,10 +5,12 @@
 #include "logo-common.shd.h"
 
 #define LSZ 0.125
+#define SPD (LSZ * 0.1)
 
 static g3d_buffer_t * g_buf;
 static g3d_pipeline_t * g_ppl;
-static float g_aspect;
+static logo_t g_data;
+static float2 g_delta;
 
 int g3d_init(const g3d_init_t * t) {
   g_ppl = t->new_pipeline(t->ptr, "logo", 1, 0);
@@ -16,17 +18,26 @@ int g3d_init(const g3d_init_t * t) {
 
   g_buf = t->new_buffer(t->ptr, sizeof(logo_t));
 
+  g_data = (logo_t) {
+    .pos  = { 0, 0 },
+    .size = { LSZ, LSZ },
+  };
+  g_delta = (float2){ SPD, SPD };
+
   return 0;
 }
 void g3d_deinit(void) {
 }
 
 int g3d_frame(const g3d_frame_t * t) {
-  logo_t l = {
-    .pos  = { 0, 0 },
-    .size = { LSZ * g_aspect, LSZ },
-  };
-  t->load_buffer(g_buf, &l, sizeof(logo_t));
+  g_data.pos.x += g_delta.x;
+  if (g_data.pos.x > 1) g_delta.x = -SPD;
+  if (g_data.pos.x < -1) g_delta.x = SPD;
+  g_data.pos.y += g_delta.y;
+  if (g_data.pos.y > 1) g_delta.y = -SPD;
+  if (g_data.pos.y < -1) g_delta.y = SPD;
+
+  t->load_buffer(g_buf, &g_data, sizeof(logo_t));
 
   g3d_frame_render_t rnd = {
     .ptr       = t->ptr,
@@ -42,7 +53,9 @@ int g3d_frame(const g3d_frame_t * t) {
 }
 
 void g3d_resize(unsigned sw, unsigned sh) {
-  g_aspect = (float)sh / (float)sw;
+  float aspect = (float)sh / (float)sw;
+  g_delta.x = SPD * aspect * (g_delta.x > 0 ? 1 : -1);
+  g_data.size.x = LSZ * aspect;
 }
 
 void g3d_mouse_move(int x, int y) {}
