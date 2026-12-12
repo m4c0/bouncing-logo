@@ -60,7 +60,7 @@ static g3d_texture_t * new_texture(void * ptr, int w, int h) {
   POCStuff * d = ptr;
 
   MTLTextureDescriptor * td = [MTLTextureDescriptor new];
-  td.pixelFormat = MTLPixelFormatR8Unorm;
+  td.pixelFormat = MTLPixelFormatRGBA8Unorm; // TODO: non-RGBA
   td.width       = w;
   td.height      = h;
   id<MTLTexture> res = [d.device newTextureWithDescriptor:td];
@@ -74,7 +74,7 @@ static void load_texture(g3d_texture_t * t, const void * data, unsigned w, unsig
   id<MTLTexture> txt = t;
 
   MTLRegion r = { {0,0,0}, {w,h,1} };
-  [txt replaceRegion:r mipmapLevel:0 withBytes:data bytesPerRow:w];
+  [txt replaceRegion:r mipmapLevel:0 withBytes:data bytesPerRow:w * 4]; // TODO: non-RGBA
 }
 static void load_texture_file(g3d_texture_t * t, const char * name, unsigned w, unsigned h) {
   NSString * name_s = [NSString stringWithFormat:@"%s", name];
