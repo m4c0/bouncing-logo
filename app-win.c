@@ -594,7 +594,7 @@ int d3d_frame(void) {
   D3D12_CPU_DESCRIPTOR_HANDLE rtv = d3d_get_rtv_cpu_desc(d3d_frame_idx);
   COM(d3d_cmd_list, OMSetRenderTargets, 1, &rtv, FALSE, NULL);
 
-  float colour[] = { 0.1, 0.2, 0.3, 1.0 };
+  float colour[] = { 0 };
   COM(d3d_cmd_list, ClearRenderTargetView, rtv, colour, 0, NULL);
   COM(d3d_cmd_list, IASetPrimitiveTopology, D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
 
