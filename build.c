@@ -54,7 +54,7 @@ static int run(char ** args) {
 #elif _WIN32
 static char * dxc(void) {
   char * win_kit_version = getenv("WIN_KIT_VERSION");
-  if (!win_kit_version) return (fprintf(stderr, "missing environment WIN_KIT_VERSION"), NULL);
+  if (!win_kit_version) return (fprintf(stderr, "missing environment WIN_KIT_VERSION"), exit(1), NULL);
 
   char argv0[1024];
   snprintf(argv0, 1024,
