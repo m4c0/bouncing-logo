@@ -7,6 +7,7 @@ Texture2D<float4>        t1 : register(t1);
 SamplerState             s1 : register(s1);
 #endif
 #define B0 B(const device logo_t * b0)
+#define T1 B(texture2d<half> t1 [[texture(0)]], sampler s1 [[sampler(0)]])
 
 struct vs_out {
   float2 frag_pos LOC(0);
@@ -28,7 +29,7 @@ vertex vs_out vs_main(B0 uint vid VID) {
   return res;
 }
 
-fragment fs_out fs_main(vs_out vs IN) {
+fragment fs_out fs_main(T1 vs_out vs IN) {
   fs_out res;
   res.colour = SMP(1, vs.frag_pos);
   return res;
