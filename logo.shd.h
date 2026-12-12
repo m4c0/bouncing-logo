@@ -13,9 +13,11 @@ struct fs_out {
   float4 colour TGT(0);
 };
 
-vertex vs_out vs_main(uint vid VID) {
+vertex vs_out vs_main(B0 uint vid VID) {
   float2 fp = float2(vid & 1, (vid >> 1) & 1);
   float2 p = fp * 2 - 1;
+
+  p = p * b0[0].size + b0[0].pos;
 
   vs_out res;
   res.frag_pos = fp;
@@ -23,9 +25,7 @@ vertex vs_out vs_main(uint vid VID) {
   return res;
 }
 
-fragment fs_out fs_main(/*B0 B1*/ vs_out vs IN) {
-  // float2 p = frag_pos(vs.frag_pos, b0[0]);
-
+fragment fs_out fs_main(vs_out vs IN) {
   fs_out res;
   res.colour = float4(vs.frag_pos, 1, 1);
   return res;

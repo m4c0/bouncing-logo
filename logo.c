@@ -4,11 +4,14 @@
 
 #include "logo-common.shd.h"
 
+#define LSZ 0.125
+
 static g3d_buffer_t * g_buf;
 static g3d_pipeline_t * g_ppl;
+static float g_aspect;
 
 int g3d_init(const g3d_init_t * t) {
-  g_ppl = t->new_pipeline(t->ptr, "logo", 0, 0);
+  g_ppl = t->new_pipeline(t->ptr, "logo", 1, 0);
   if (!g_ppl) return 1;
 
   g_buf = t->new_buffer(t->ptr, sizeof(logo_t));
@@ -20,7 +23,8 @@ void g3d_deinit(void) {
 
 int g3d_frame(const g3d_frame_t * t) {
   logo_t l = {
-    .pos = { 0, 0 },
+    .pos  = { 0, 0 },
+    .size = { LSZ * g_aspect, LSZ },
   };
   t->load_buffer(g_buf, &l, sizeof(logo_t));
 
@@ -37,7 +41,9 @@ int g3d_frame(const g3d_frame_t * t) {
   return 0;
 }
 
-void g3d_resize(unsigned sw, unsigned sh) {}
+void g3d_resize(unsigned sw, unsigned sh) {
+  g_aspect = (float)sh / (float)sw;
+}
 
 void g3d_mouse_move(int x, int y) {}
 void g3d_mouse_down(int x, int y) {}
